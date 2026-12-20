@@ -1,15 +1,351 @@
+```html
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Organizer Demo | CSGA Research Gala 2027</title><link rel="stylesheet" href="styles.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organizer Dashboard | CSGA Research Gala 2027</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .admin-main { max-width: 1200px; margin: auto; padding: 48px 24px; }
+    .admin-login { max-width: 430px; margin: 35px auto; padding: 28px; background: white; border-radius: 12px; }
+    .admin-login label { display: block; margin: 15px 0; font-weight: 600; }
+    .admin-login input { display: block; width: 100%; padding: 12px; margin-top: 7px; border: 1px solid #ccc; border-radius: 6px; }
+    .admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin: 25px 0; }
+    .admin-toolbar button, .admin-login button, .status-select { padding: 10px 14px; border-radius: 6px; cursor: pointer; }
+    .admin-table { width: 100%; border-collapse: collapse; min-width: 850px; background: white; }
+    .admin-table th, .admin-table td { padding: 13px; border-bottom: 1px solid #ddd; text-align: left; }
+    .admin-table th { background: #f5f5f5; }
+    .admin-table-wrap { overflow-x: auto; }
+    .admin-message { margin-top: 15px; }
+    .admin-hidden { display: none !important; }
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 25px 0; }
+    .admin-stats div { background: white; padding: 18px; border-radius: 8px; }
+    .admin-stats strong { display: block; font-size: 25px; margin-top: 8px; }
+    @media (max-width: 650px) {
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
 <body class="admin-page">
-  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">RG</span><span class="brand-copy"><strong>RESEARCH GALA 2027</strong><small>COLEGIO DE SAN GABRIEL ARCANGHEL</small><small>CENTER FOR PUBLICATION, RESEARCH, &amp; INNOVATION · ORGANIZER DEMO</small></span></a><nav><a href="index.html">← Participant portal</a></nav></header>
-  <main class="admin-main">
-    <p class="eyebrow dark">COLEGIO DE SAN GABRIEL ARCANGHEL · ORGANIZER WORKSPACE · DEMO DATA</p><h1>Submission overview</h1>
-    <p class="body-copy">This is a visual demo only. It does not authenticate organizers or retrieve real submissions.</p>
-    <div class="stats"><div><span>DEMO SUBMISSIONS</span><strong id="submission-count">3</strong></div><div><span>UNDER REVIEW</span><strong>2</strong></div><div><span>APPROVED</span><strong>1</strong></div></div>
-    <div class="table-wrap"><table><thead><tr><th>Research title</th><th>Representative</th><th>Department</th><th>Status</th></tr></thead><tbody id="submission-rows"></tbody></table></div>
-    <p class="hint">Submissions made on the participant page are saved only in that browser's local storage. They will not automatically appear on another device.</p>
-  </main>
-  <footer><span>COLEGIO DE SAN GABRIEL ARCANGHEL</span><span>Prototype website · Sample data only</span></footer>
-  <script src="app.js"></script>
-</body></html>
+
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">RG</span>
+    <span class="brand-copy">
+      <strong>RESEARCH GALA 2027</strong>
+      <small>COLEGIO DE SAN GABRIEL ARCANGHEL</small>
+      <small>CENTER FOR PUBLICATION, RESEARCH, &amp; INNOVATION</small>
+    </span>
+  </a>
+  <nav><a href="index.html">← Participant portal</a></nav>
+</header>
+
+<main class="admin-main">
+  <p class="eyebrow dark">COLEGIO DE SAN GABRIEL ARCANGHEL · ORGANIZER WORKSPACE</p>
+  <h1>Submission overview</h1>
+
+  <!-- LOGIN -->
+  <section id="login-section" class="admin-login">
+    <h2>Organizer login</h2>
+    <p>Sign in using your authorized administrator account.</p>
+
+    <form id="login-form">
+      <label>Email address
+        <input id="admin-email" type="email" required autocomplete="username">
+      </label>
+
+      <label>Password
+        <input id="admin-password" type="password" required autocomplete="current-password">
+      </label>
+
+      <button class="button button-dark" type="submit">Sign in</button>
+    </form>
+
+    <p id="login-message" class="admin-message" role="status"></p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard-section" class="admin-hidden">
+    <div class="admin-toolbar">
+      <p id="welcome-message">Administrator workspace</p>
+      <div>
+        <button id="refresh-button" type="button">Refresh submissions</button>
+        <button id="logout-button" type="button">Sign out</button>
+      </div>
+    </div>
+
+    <div class="admin-stats">
+      <div><span>TOTAL</span><strong id="total-count">0</strong></div>
+      <div><span>PENDING</span><strong id="pending-count">0</strong></div>
+      <div><span>UNDER REVIEW</span><strong id="review-count">0</strong></div>
+      <div><span>APPROVED</span><strong id="approved-count">0</strong></div>
+    </div>
+
+    <p id="dashboard-message" class="admin-message" role="status"></p>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Research title</th>
+            <th>Representative</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Date submitted</th>
+            <th>Status</th>
+            <th>Manuscript</th>
+          </tr>
+        </thead>
+        <tbody id="submission-rows">
+          <tr><td colspan="7">Loading submissions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>COLEGIO DE SAN GABRIEL ARCANGHEL</span>
+  <span>Research Gala 2027 · Organizer workspace</span>
+</footer>
+
+<script type="module">
+  import { createClient } from
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  // Use the same project URL and publishable key as app.js.
+  const SUPABASE_URL = "https://pwrbdnxvvjgllseolkfq.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zNolESEc7coybvq9y7xkpg_blktjGmN";
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const loginSection = document.querySelector("#login-section");
+  const dashboardSection = document.querySelector("#dashboard-section");
+  const loginForm = document.querySelector("#login-form");
+  const loginMessage = document.querySelector("#login-message");
+  const dashboardMessage = document.querySelector("#dashboard-message");
+  const rows = document.querySelector("#submission-rows");
+
+  function showDashboard(show) {
+    loginSection.classList.toggle("admin-hidden", show);
+    dashboardSection.classList.toggle("admin-hidden", !show);
+  }
+
+  function setMessage(element, message) {
+    element.textContent = message;
+  }
+
+  function makeCell(value) {
+    const cell = document.createElement("td");
+    cell.textContent = value || "—";
+    return cell;
+  }
+
+  async function loadSubmissions() {
+    setMessage(dashboardMessage, "Loading submissions...");
+
+    const { data, error } = await supabase
+      .from("submissions")
+      .select("*")
+      .order("submitted_at", { ascending: false });
+
+    if (error) {
+      setMessage(dashboardMessage, "Could not load submissions: " + error.message);
+      return;
+    }
+
+    rows.replaceChildren();
+
+    const submissions = data || [];
+
+    document.querySelector("#total-count").textContent = submissions.length;
+    document.querySelector("#pending-count").textContent =
+      submissions.filter(s => s.status === "Pending").length;
+    document.querySelector("#review-count").textContent =
+      submissions.filter(s => s.status === "Under Review").length;
+    document.querySelector("#approved-count").textContent =
+      submissions.filter(s => s.status === "Approved").length;
+
+    if (submissions.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 7;
+      td.textContent = "No research submissions found.";
+      tr.appendChild(td);
+      rows.appendChild(tr);
+    }
+
+    for (const submission of submissions) {
+      const tr = document.createElement("tr");
+
+      tr.appendChild(makeCell(submission.research_title));
+      tr.appendChild(makeCell(submission.full_name));
+      tr.appendChild(makeCell(submission.email));
+      tr.appendChild(makeCell(submission.department));
+
+      const date = submission.submitted_at
+        ? new Date(submission.submitted_at).toLocaleString()
+        : "—";
+      tr.appendChild(makeCell(date));
+
+      const statusCell = document.createElement("td");
+      const statusSelect = document.createElement("select");
+      statusSelect.className = "status-select";
+
+      for (const status of [
+        "Pending",
+        "Under Review",
+        "Approved",
+        "Rejected"
+      ]) {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        statusSelect.appendChild(option);
+      }
+
+      statusSelect.value = submission.status;
+      statusSelect.addEventListener("change", async () => {
+        statusSelect.disabled = true;
+
+        const { error } = await supabase
+          .from("submissions")
+          .update({
+            status: statusSelect.value,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", submission.id);
+
+        if (error) {
+          setMessage(dashboardMessage, "Status update failed: " + error.message);
+          statusSelect.value = submission.status;
+        } else {
+          submission.status = statusSelect.value;
+          setMessage(dashboardMessage, "Submission status updated.");
+          updateCounts(submissions);
+        }
+
+        statusSelect.disabled = false;
+      });
+
+      statusCell.appendChild(statusSelect);
+      tr.appendChild(statusCell);
+
+      const fileCell = document.createElement("td");
+      const fileButton = document.createElement("button");
+      fileButton.type = "button";
+      fileButton.textContent = "Open PDF";
+
+      fileButton.addEventListener("click", async () => {
+        if (!submission.manuscript_path) {
+          setMessage(dashboardMessage, "No manuscript file is attached.");
+          return;
+        }
+
+        fileButton.disabled = true;
+        fileButton.textContent = "Preparing...";
+
+        const { data: signedData, error: signedError } =
+          await supabase.storage
+            .from("cpri-manuscripts")
+            .createSignedUrl(submission.manuscript_path, 60);
+
+        if (signedError) {
+          setMessage(dashboardMessage, "Could not open manuscript: " + signedError.message);
+        } else {
+          window.open(signedData.signedUrl, "_blank", "noopener,noreferrer");
+        }
+
+        fileButton.disabled = false;
+        fileButton.textContent = "Open PDF";
+      });
+
+      fileCell.appendChild(fileButton);
+      tr.appendChild(fileCell);
+
+      rows.appendChild(tr);
+    }
+
+    setMessage(dashboardMessage, submissions.length + " submission(s) loaded.");
+  }
+
+  function updateCounts(submissions) {
+    document.querySelector("#total-count").textContent = submissions.length;
+    document.querySelector("#pending-count").textContent =
+      submissions.filter(s => s.status === "Pending").length;
+    document.querySelector("#review-count").textContent =
+      submissions.filter(s => s.status === "Under Review").length;
+    document.querySelector("#approved-count").textContent =
+      submissions.filter(s => s.status === "Approved").length;
+  }
+
+  async function checkAdminSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session) {
+      showDashboard(false);
+      return;
+    }
+
+    if (session.user.app_metadata?.role !== "admin") {
+      await supabase.auth.signOut();
+      showDashboard(false);
+      setMessage(loginMessage, "This account is not authorized as an administrator.");
+      return;
+    }
+
+    showDashboard(true);
+    document.querySelector("#welcome-message").textContent =
+      "Signed in as " + session.user.email;
+
+    await loadSubmissions();
+  }
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    setMessage(loginMessage, "Signing in...");
+
+    const email = document.querySelector("#admin-email").value.trim();
+    const password = document.querySelector("#admin-password").value;
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      setMessage(loginMessage, "Login failed. Check your email and password.");
+      return;
+    }
+
+    if (data.user.app_metadata?.role !== "admin") {
+      await supabase.auth.signOut();
+      setMessage(loginMessage, "This account is not authorized as an administrator.");
+      return;
+    }
+
+    setMessage(loginMessage, "");
+    await checkAdminSession();
+  });
+
+  document.querySelector("#refresh-button").addEventListener("click", loadSubmissions);
+
+  document.querySelector("#logout-button").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    showDashboard(false);
+    setMessage(loginMessage, "You have signed out.");
+  });
+
+  await checkAdminSession();
+</script>
+
+</body>
+</html>
+```
