@@ -1,48 +1,112 @@
+
+const SUPABASE_URL = "https://pwrbdnxvvjgllseolkfq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zNolESEc7coybvq9y7xkpg_blktjGmN";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAG4mdK9kSYnnwok7";
+
 const form = document.querySelector("#submission-form");
+const message = document.querySelector("#form-message");
+
 if (form) {
-  form.addEventListener("submit", (event) => {
+  // Add the Turnstile verification widget
+  const turnstileContainer = document.createElement("div");
+  turnstileContainer.id = "turnstile-container";
+  form.insertBefore(turnstileContainer, message);
+
+  const script = document.createElement("script");
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoaded";
+  script.async = true;
+  script.defer = true;
+  document.head.appendChild(script);
+
+  window.onTurnstileLoaded = () => {
+    turnstile.render("#turnstile-container", {
+      sitekey: TURNSTILE_SITE_KEY,
+      callback: (token) => {
+        form.dataset.turnstileToken = token;
+      },
+      "expired-callback": () => {
+        form.dataset.turnstileToken = "";
+      },
+      "error-callback": () => {
+        form.dataset.turnstileToken = "";
+      }
+    });
+  };
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     const data = new FormData(form);
     const file = data.get("paper");
-    if (!file || !file.name) return;
-    const allowed = /\.(pdf|docx)$/i.test(file.name);
-    if (!allowed) {
-      document.querySelector("#form-message").textContent = "Please choose a PDF or DOCX file.";
+
+    if (!file || !file.name) {
+      message.textContent = "Please attach your PDF manuscript.";
       return;
     }
-    const record = {
-      id: Date.now(),
-      title: data.get("title"),
-      representative: data.get("representative"),
-      email: data.get("email"),
-      department: data.get("department"),
-      coResearchers: data.get("coResearchers"),
-      abstract: data.get("abstract"),
-      fileName: file.name,
-      status: "Received",
-      submittedAt: new Date().toISOString()
-    };
-    const records = JSON.parse(localStorage.getItem("researchGalaDemo") || "[]");
-    records.push(record);
-    localStorage.setItem("researchGalaDemo", JSON.stringify(records));
-    document.querySelector("#form-message").textContent =
-      "Demo submission saved in this browser only. The actual file was NOT uploaded. Do not use real participant data yet.";
-    form.reset();
-  });
-}
 
-const rows = document.querySelector("#submission-rows");
-if (rows) {
-  const samples = [
-    {title:"Digital Payment Adoption Among Micro-Retailers", representative:"Sample Researcher A", department:"Business and Accountancy", status:"Under review"},
-    {title:"Student Study Habits and Academic Time Management", representative:"Sample Researcher B", department:"Education", status:"Approved"},
-    {title:"Community Waste Segregation Practices", representative:"Sample Researcher C", department:"Social Sciences", status:"Under review"}
-  ];
-  const saved = JSON.parse(localStorage.getItem("researchGalaDemo") || "[]");
-  const all = [...samples, ...saved];
-  document.querySelector("#submission-count").textContent = all.length;
-  rows.innerHTML = all.map(item => `<tr><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.representative)}</td><td>${escapeHtml(item.department)}</td><td><span class="status">${escapeHtml(item.status || "Received")}</span></td></tr>`).join("");
-}
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    if (!/\.pdf$/i.test(file.name) || file.type !== "application/pdf") {
+      message.textContent = "Please choose a valid PDF file.";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      message.textContent = "Your PDF must not exceed 10 MB.";
+      return;
+    }
+
+    const token = form.dataset.turnstileToken;
+
+    if (!token) {
+      message.textContent = "Please complete the verification first.";
+      return;
+    }
+
+    data.append("turnstile_token", token);
+
+    message.textContent = "Submitting your research... Please wait.";
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+
+    try {
+      const response = await fetch(
+        `${SUPABASE_URL}/functions/v1/submit-research`,
+        {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: data
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Submission failed.");
+      }
+
+      message.textContent =
+        `Submission successful! Your reference number is ${result.reference_number}. Please save this number.`;
+
+      form.reset();
+      form.dataset.turnstileToken = "";
+
+      if (window.turnstile) {
+        turnstile.reset();
+      }
+
+    } catch (error) {
+      message.textContent = error.message || "Something went wrong. Please try again.";
+
+      if (window.turnstile) {
+        turnstile.reset();
+      }
+
+      form.dataset.turnstileToken = "";
+
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
 }
