@@ -35,3 +35,18 @@
 .site-header nav .nav-cta{background:var(--navy);border-color:var(--navy)}
 .site-header nav .nav-cta:hover,.button-dark:hover{background:var(--deep)}
 input:focus,textarea:focus{box-shadow:0 0 0 2px rgba(143,29,44,.10)}
+
+/* Admin dashboard official logos */
+.admin-page .school-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.admin-page .cpri-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
