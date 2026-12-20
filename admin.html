@@ -13,7 +13,7 @@
     .admin-login input { display: block; width: 100%; padding: 12px; margin-top: 7px; border: 1px solid #ccc; border-radius: 6px; }
     .admin-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; margin: 25px 0; }
     .admin-toolbar button, .admin-login button, .status-select { padding: 10px 14px; border-radius: 6px; cursor: pointer; }
-    .admin-table { width: 100%; border-collapse: collapse; min-width: 850px; background: white; }
+    .admin-table { width: 100%; border-collapse: collapse; min-width: 950px; background: white; }
     .admin-table th, .admin-table td { padding: 13px; border-bottom: 1px solid #ddd; text-align: left; }
     .admin-table th { background: #f5f5f5; }
     .admin-table-wrap { overflow-x: auto; }
@@ -22,28 +22,114 @@
     .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 25px 0; }
     .admin-stats div { background: white; padding: 18px; border-radius: 8px; }
     .admin-stats strong { display: block; font-size: 25px; margin-top: 8px; }
+
+    .details-button {
+      padding: 9px 13px;
+      border: 1px solid #b51f2b;
+      background: white;
+      color: #b51f2b;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .details-button:hover {
+      background: #b51f2b;
+      color: white;
+    }
+
+    .details-dialog {
+      width: min(650px, calc(100% - 30px));
+      max-height: 85vh;
+      overflow-y: auto;
+      border: none;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 15px 50px rgba(0,0,0,.25);
+    }
+
+    .details-dialog::backdrop {
+      background: rgba(0,0,0,.55);
+    }
+
+    .details-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .details-close {
+      border: none;
+      background: #eee;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .detail-item {
+      min-width: 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .detail-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      display: block;
+      color: #777;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .detail-value {
+      display: block;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .abstract-content {
+      background: #f8f8f8;
+      padding: 14px;
+      border-radius: 7px;
+    }
+
     @media (max-width: 650px) {
       .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .details-grid { grid-template-columns: 1fr; }
+      .detail-item.full { grid-column: auto; }
+      .details-dialog { padding: 20px; }
     }
   </style>
 </head>
 
 <body class="admin-page">
 
-
 <header class="site-header">
   <a class="brand" href="index.html">
-    <img
-      src="assets/csga-seal.webp"
+    <img src="assets/csga-seal.webp"
       alt="Colegio de San Gabriel Arcanghel Seal"
-      class="school-logo"
-    >
+      class="school-logo">
 
-    <img
-      src="assets/cpri-logo.jpg"
+    <img src="assets/cpri-logo.jpg"
       alt="CPRI Logo"
-      class="cpri-logo"
-    >
+      class="cpri-logo">
 
     <span class="brand-copy">
       <strong>RESEARCH GALA 2027</strong>
@@ -52,11 +138,8 @@
     </span>
   </a>
 
-  <nav>
-    <a href="index.html">← Participant portal</a>
-  </nav>
+  <nav><a href="index.html">← Participant portal</a></nav>
 </header>
-
 
 <main class="admin-main">
   <p class="eyebrow dark">COLEGIO DE SAN GABRIEL ARCANGHEL · ORGANIZER WORKSPACE</p>
@@ -112,15 +195,75 @@
             <th>Date submitted</th>
             <th>Status</th>
             <th>Manuscript</th>
+            <th>Details</th>
           </tr>
         </thead>
         <tbody id="submission-rows">
-          <tr><td colspan="7">Loading submissions...</td></tr>
+          <tr><td colspan="8">Loading submissions...</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 </main>
+
+<!-- SUBMISSION DETAILS POPUP -->
+<dialog id="details-dialog" class="details-dialog">
+  <div class="details-header">
+    <div>
+      <p class="eyebrow dark">CPRI RESEARCH SUBMISSION</p>
+      <h2>Submission details</h2>
+    </div>
+    <button id="close-details" class="details-close"
+      type="button" aria-label="Close details">&times;</button>
+  </div>
+
+  <div class="details-grid">
+    <div class="detail-item full">
+      <span class="detail-label">Research title</span>
+      <strong class="detail-value" id="detail-title"></strong>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Reference number</span>
+      <span class="detail-value" id="detail-reference"></span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Submission date</span>
+      <span class="detail-value" id="detail-date"></span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Lead researcher / representative</span>
+      <span class="detail-value" id="detail-name"></span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Email address</span>
+      <span class="detail-value" id="detail-email"></span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Department</span>
+      <span class="detail-value" id="detail-department"></span>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Co-researchers</span>
+      <span class="detail-value" id="detail-co-researchers"></span>
+    </div>
+
+    <div class="detail-item full">
+      <span class="detail-label">Research abstract</span>
+      <div class="detail-value abstract-content" id="detail-abstract"></div>
+    </div>
+
+    <div class="detail-item">
+      <span class="detail-label">Current status</span>
+      <span class="detail-value" id="detail-status"></span>
+    </div>
+  </div>
+</dialog>
 
 <footer>
   <span>COLEGIO DE SAN GABRIEL ARCANGHEL</span>
@@ -131,7 +274,6 @@
   import { createClient } from
     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-  // Use the same project URL and publishable key as app.js.
   const SUPABASE_URL = "https://pwrbdnxvvjgllseolkfq.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zNolESEc7coybvq9y7xkpg_blktjGmN";
 
@@ -146,6 +288,7 @@
   const loginMessage = document.querySelector("#login-message");
   const dashboardMessage = document.querySelector("#dashboard-message");
   const rows = document.querySelector("#submission-rows");
+  const detailsDialog = document.querySelector("#details-dialog");
 
   function showDashboard(show) {
     loginSection.classList.toggle("admin-hidden", show);
@@ -162,8 +305,31 @@
     return cell;
   }
 
+  function showDetails(submission) {
+    const fields = {
+      "detail-title": submission.research_title,
+      "detail-reference": submission.reference_number,
+      "detail-date": submission.submitted_at
+        ? new Date(submission.submitted_at).toLocaleString()
+        : "—",
+      "detail-name": submission.full_name,
+      "detail-email": submission.email,
+      "detail-department": submission.department,
+      "detail-co-researchers": submission.co_researchers,
+      "detail-abstract": submission.abstract,
+      "detail-status": submission.status
+    };
+
+    for (const [id, value] of Object.entries(fields)) {
+      document.getElementById(id).textContent = value || "Not provided";
+    }
+
+    detailsDialog.showModal();
+  }
+
   async function loadSubmissions() {
     setMessage(dashboardMessage, "Loading submissions...");
+    rows.replaceChildren();
 
     const { data, error } = await supabase
       .from("submissions")
@@ -175,23 +341,13 @@
       return;
     }
 
-    rows.replaceChildren();
-
     const submissions = data || [];
-
-    document.querySelector("#total-count").textContent = submissions.length;
-    document.querySelector("#pending-count").textContent =
-      submissions.filter(s => s.status === "Pending").length;
-    document.querySelector("#review-count").textContent =
-      submissions.filter(s => s.status === "Under Review").length;
-    document.querySelector("#approved-count").textContent =
-      submissions.filter(s => s.status === "Approved").length;
+    updateCounts(submissions);
 
     if (submissions.length === 0) {
       const tr = document.createElement("tr");
-      const td = document.createElement("td");
-      td.colSpan = 7;
-      td.textContent = "No research submissions found.";
+      const td = makeCell("No research submissions found.");
+      td.colSpan = 8;
       tr.appendChild(td);
       rows.appendChild(tr);
     }
@@ -207,8 +363,10 @@
       const date = submission.submitted_at
         ? new Date(submission.submitted_at).toLocaleString()
         : "—";
+
       tr.appendChild(makeCell(date));
 
+      // STATUS CONTROL
       const statusCell = document.createElement("td");
       const statusSelect = document.createElement("select");
       statusSelect.className = "status-select";
@@ -226,32 +384,42 @@
       }
 
       statusSelect.value = submission.status;
+
       statusSelect.addEventListener("change", async () => {
+        const previousStatus = submission.status;
+        const newStatus = statusSelect.value;
+
         statusSelect.disabled = true;
 
         const { error } = await supabase
           .from("submissions")
           .update({
-            status: statusSelect.value,
+            status: newStatus,
             updated_at: new Date().toISOString()
           })
           .eq("id", submission.id);
 
         if (error) {
           setMessage(dashboardMessage, "Status update failed: " + error.message);
-          statusSelect.value = submission.status;
+          statusSelect.value = previousStatus;
         } else {
-          submission.status = statusSelect.value;
+          submission.status = newStatus;
           setMessage(dashboardMessage, "Submission status updated.");
-          updateCounts(submissions);
+
+          if (detailsDialog.open &&
+              document.querySelector("#detail-reference").textContent === submission.reference_number) {
+            document.querySelector("#detail-status").textContent = newStatus;
+          }
         }
 
         statusSelect.disabled = false;
+        updateCounts(submissions);
       });
 
       statusCell.appendChild(statusSelect);
       tr.appendChild(statusCell);
 
+      // PDF DOWNLOAD
       const fileCell = document.createElement("td");
       const fileButton = document.createElement("button");
       fileButton.type = "button";
@@ -266,15 +434,19 @@
         fileButton.disabled = true;
         fileButton.textContent = "Preparing...";
 
-        const { data: signedData, error: signedError } =
-          await supabase.storage
-            .from("cpri-manuscripts")
-            .createSignedUrl(submission.manuscript_path, 60);
+        try {
+          const { data: signedData, error: signedError } =
+            await supabase.storage
+              .from("cpri-manuscripts")
+              .createSignedUrl(submission.manuscript_path, 60);
 
-        if (signedError) {
-          setMessage(dashboardMessage, "Could not open manuscript: " + signedError.message);
-        } else {
-          window.open(signedData.signedUrl, "_blank", "noopener,noreferrer");
+          if (signedError) {
+            setMessage(dashboardMessage, "Could not open manuscript: " + signedError.message);
+          } else {
+            window.open(signedData.signedUrl, "_blank", "noopener,noreferrer");
+          }
+        } catch (error) {
+          setMessage(dashboardMessage, "An unexpected error occurred while opening the PDF.");
         }
 
         fileButton.disabled = false;
@@ -283,6 +455,21 @@
 
       fileCell.appendChild(fileButton);
       tr.appendChild(fileCell);
+
+      // VIEW DETAILS
+      const detailsCell = document.createElement("td");
+      const detailsButton = document.createElement("button");
+
+      detailsButton.type = "button";
+      detailsButton.className = "details-button";
+      detailsButton.textContent = "View Details";
+
+      detailsButton.addEventListener("click", () => {
+        showDetails(submission);
+      });
+
+      detailsCell.appendChild(detailsButton);
+      tr.appendChild(detailsCell);
 
       rows.appendChild(tr);
     }
@@ -301,9 +488,9 @@
   }
 
   async function checkAdminSession() {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session }, error } = await supabase.auth.getSession();
 
-    if (!session) {
+    if (error || !session) {
       showDashboard(false);
       return;
     }
@@ -316,6 +503,7 @@
     }
 
     showDashboard(true);
+
     document.querySelector("#welcome-message").textContent =
       "Signed in as " + session.user.email;
 
@@ -350,12 +538,24 @@
     await checkAdminSession();
   });
 
-  document.querySelector("#refresh-button").addEventListener("click", loadSubmissions);
+  document.querySelector("#refresh-button").addEventListener("click", async () => {
+    await checkAdminSession();
+  });
 
   document.querySelector("#logout-button").addEventListener("click", async () => {
     await supabase.auth.signOut();
     showDashboard(false);
     setMessage(loginMessage, "You have signed out.");
+  });
+
+  document.querySelector("#close-details").addEventListener("click", () => {
+    detailsDialog.close();
+  });
+
+  detailsDialog.addEventListener("click", (event) => {
+    if (event.target === detailsDialog) {
+      detailsDialog.close();
+    }
   });
 
   await checkAdminSession();
