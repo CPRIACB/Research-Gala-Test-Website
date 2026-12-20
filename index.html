@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Gala 2027 | Colegio de San Gabriel Arcangel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark"><img src="assets/csga-seal.webp" alt="Colegio de San Gabriel Arcanghel official seal"></span><span class="brand-copy"><strong>RESEARCH GALA 2027</strong><small>COLEGIO DE SAN GABRIEL ARCANGEL</small><small>CENTER FOR PUBLICATION, RESEARCH, &amp; INNOVATION</small></span></a>
+    <nav><a href="#about">About</a><a href="#event">Event details</a><a href="#guidelines">Guidelines</a><a class="nav-cta" href="#submit">Submission portal</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">COLEGIO DE SAN GABRIEL ARCANGEL <span>·</span> APRIL 2027</p>
+        <p class="hero-kicker">CENTER FOR PUBLICATION, RESEARCH, &amp; INNOVATION</p>
+        <h1>Research worth<br><em>celebrating.</em></h1>
+        <p class="hero-intro">A scholarly gathering celebrating inquiry, discovery, and the work of student researchers. Join us as we bring ideas into conversation and research into the spotlight.</p>
+        <p class="hero-note"><span class="hero-note-line"></span> Organized by the Center for Publication, Research, &amp; Innovation</p>
+        <a class="button button-light" href="#submit">Start a submission <span>↗</span></a>
+      </div>
+      <div class="hero-art" aria-label="Abstract research and knowledge illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="seal-ring cpri-feature"><img src="assets/cpri-logo.jpg" alt="Center for Publication, Research, and Innovation logo"></div>
+        <span class="float-tag tag-a">INQUIRE</span><span class="float-tag tag-b">DISCOVER</span><span class="float-tag tag-c">ADVANCE</span>
+      </div>
+      <div class="hero-foot"><span>SCIENTIA · INTEGRITAS · INNOVATIO</span><span>CDSGA · CPRI · 2027</span></div>
+    </section>
+
+    <section class="intro section" id="about">
+      <div><p class="eyebrow dark">A CELEBRATION OF SCHOLARSHIP</p><h2>Curiosity shapes<br>tomorrow.</h2><div class="institution-logos"><img src="assets/csga-seal.webp" alt="Colegio de San Gabriel Arcanghel school seal"><img src="assets/cpri-logo.jpg" alt="Center for Publication, Research, and Innovation logo"></div></div>
+      <p class="body-copy">Hosted by the Center for Publication, Research, &amp; Innovation, the Research Gala provides a formal platform for student researchers to present their scholarly work, exchange perspectives, and contribute to a growing culture of research and innovation. The official event theme and detailed program will be announced by the organizers.</p>
+    </section>
+
+    <section class="event-section section" id="event">
+      <div class="event-heading">
+        <p class="eyebrow dark">THE 2027 GATHERING</p>
+        <h2>An occasion for<br><em>academic discovery.</em></h2>
+        <p class="body-copy">More information will be published by the organizers as the event approaches. Please check this page for official announcements and submission instructions.</p>
+      </div>
+      <div class="event-facts">
+        <article class="event-fact"><span class="fact-number">01</span><span class="fact-label">SCHEDULE</span><h3>April 2027</h3><p>The Research Gala is planned for April 2027. The exact date will be announced.</p></article>
+        <article class="event-fact"><span class="fact-number">02</span><span class="fact-label">EVENT THEME</span><h3>To be announced</h3><p>The official theme and event message will be shared by the organizers.</p></article>
+        <article class="event-fact"><span class="fact-number">03</span><span class="fact-label">VENUE &amp; PROGRAM</span><h3>Details to follow</h3><p>Venue, program, and participation details will be posted once confirmed.</p></article>
+      </div>
+    </section>
+
+    <section class="organizer-section section">
+      <div class="organizer-logo"><img src="assets/cpri-logo.jpg" alt="CPRI official logo"></div>
+      <div class="organizer-copy">
+        <p class="eyebrow dark">THE ORGANIZING CENTER</p>
+        <h2>Research with purpose.<br>Knowledge with impact.</h2>
+        <p class="body-copy">The Research Gala is presented by the Center for Publication, Research, &amp; Innovation of Colegio de San Gabriel Arcanghel. This platform is intended to support the event's research submission process and share official information with participants.</p>
+      </div>
+    </section>
+
+    <section class="submit-section section" id="submit">
+      <div class="section-heading"><div><p class="eyebrow dark">PARTICIPANT PORTAL</p><h2>Submit your research</h2></div><span class="step-label">STEP 01 — DETAILS</span></div>
+      <form id="submission-form" class="submission-form">
+        <div class="form-grid">
+          <label>Research title<input name="title" required maxlength="180" placeholder="Enter the full title of your research"></label>
+          <label>Lead researcher / representative<input name="representative" required maxlength="100" placeholder="Full name"></label>
+          <label>Email address<input name="email" type="email" required maxlength="150" placeholder="name@example.com"></label>
+          <label>Course / department<input name="department" required maxlength="100" placeholder="e.g. Bachelor of Science in Accountancy"></label>
+          <label class="full">Co-researchers (optional)<textarea name="coResearchers" rows="2" maxlength="500" placeholder="Separate names with commas"></textarea></label>
+          <label class="full">Research abstract (optional for this demo)<textarea name="abstract" rows="5" maxlength="3000" placeholder="Briefly describe your research..."></textarea></label>
+          <label class="full">Research file <span class="optional">PDF or DOCX · demo only</span><input name="paper" type="file" accept=".pdf,.docx" required><small class="hint">This prototype does not upload files to a server. The selected file is only checked in your browser.</small></label>
+        </div>
+        <label class="consent"><input type="checkbox" required> I confirm that the information above is accurate and I have permission to submit this research.</label>
+        <button class="button button-dark" type="submit">Review and submit <span>↗</span></button>
+        <p id="form-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="guidelines section" id="guidelines">
+      <div><p class="eyebrow">BEFORE YOU SUBMIT</p><h2>Prepare your<br>research paper.</h2></div>
+      <div class="guideline-list"><p><b>01</b> Confirm your research title and author details.</p><p><b>02</b> Prepare a readable PDF or DOCX file.</p><p><b>03</b> Check the official event guidelines once released.</p><p><b>04</b> Keep a copy of your final research paper.</p></div>
+    </section>
+  </main>
+
+  <footer><span>COLEGIO DE SAN GABRIEL ARCANGHEL</span><span>Center for Publication, Research, &amp; Innovation</span><span>Research Gala 2027 · Prototype</span><a href="admin.html">Organizer demo ↗</a></footer>
+  <script src="app.js"></script>
+</body>
+</html>
