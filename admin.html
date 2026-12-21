@@ -184,6 +184,22 @@
 
     <p id="dashboard-message" class="admin-message" role="status"></p>
 
+<div class="submission-filters">
+  <input
+    type="search"
+    id="submission-search"
+    placeholder="Search title, researcher, or email..."
+  >
+
+  <select id="status-filter">
+    <option value="all">All statuses</option>
+    <option value="Pending">Pending</option>
+    <option value="Under Review">Under Review</option>
+    <option value="Approved">Approved</option>
+    <option value="Rejected">Rejected</option>
+  </select>
+</div>
+
     <div class="admin-table-wrap">
       <table class="admin-table">
         <thead>
@@ -327,6 +343,9 @@
     detailsDialog.showModal();
   }
 
+  
+  let allSubmissions = [];
+
   async function loadSubmissions() {
     setMessage(dashboardMessage, "Loading submissions...");
     rows.replaceChildren();
@@ -341,18 +360,45 @@
       return;
     }
 
-    const submissions = data || [];
-    updateCounts(submissions);
+    allSubmissions = data || [];
+    updateCounts(allSubmissions);
+    renderSubmissions();
+  }
 
-    if (submissions.length === 0) {
+  function renderSubmissions() {
+    rows.replaceChildren();
+
+    const searchInput = document.querySelector("#submission-search");
+    const statusFilter = document.querySelector("#status-filter");
+
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+
+    const filtered = allSubmissions.filter(submission => {
+      const matchesSearch =
+        (submission.research_title || "").toLowerCase().includes(searchTerm) ||
+        (submission.full_name || "").toLowerCase().includes(searchTerm) ||
+        (submission.email || "").toLowerCase().includes(searchTerm);
+
+      const matchesStatus =
+        selectedStatus === "all" || submission.status === selectedStatus;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    if (filtered.length === 0) {
       const tr = document.createElement("tr");
-      const td = makeCell("No research submissions found.");
+      const td = makeCell(
+        allSubmissions.length === 0
+          ? "No research submissions found."
+          : "No matching submissions found."
+      );
       td.colSpan = 8;
       tr.appendChild(td);
       rows.appendChild(tr);
     }
 
-    for (const submission of submissions) {
+    for (const submission of filtered) {
       const tr = document.createElement("tr");
 
       tr.appendChild(makeCell(submission.research_title));
@@ -400,20 +446,28 @@
           .eq("id", submission.id);
 
         if (error) {
-          setMessage(dashboardMessage, "Status update failed: " + error.message);
+          setMessage(
+            dashboardMessage,
+            "Status update failed: " + error.message
+          );
           statusSelect.value = previousStatus;
-        } else {
-          submission.status = newStatus;
-          setMessage(dashboardMessage, "Submission status updated.");
-
-          if (detailsDialog.open &&
-              document.querySelector("#detail-reference").textContent === submission.reference_number) {
-            document.querySelector("#detail-status").textContent = newStatus;
-          }
+          statusSelect.disabled = false;
+          return;
         }
 
-        statusSelect.disabled = false;
-        updateCounts(submissions);
+        submission.status = newStatus;
+        updateCounts(allSubmissions);
+
+        if (
+          detailsDialog.open &&
+          document.querySelector("#detail-reference").textContent ===
+            submission.reference_number
+        ) {
+          document.querySelector("#detail-status").textContent = newStatus;
+        }
+
+        renderSubmissions();
+        setMessage(dashboardMessage, "Submission status updated.");
       });
 
       statusCell.appendChild(statusSelect);
@@ -441,12 +495,22 @@
               .createSignedUrl(submission.manuscript_path, 60);
 
           if (signedError) {
-            setMessage(dashboardMessage, "Could not open manuscript: " + signedError.message);
+            setMessage(
+              dashboardMessage,
+              "Could not open manuscript: " + signedError.message
+            );
           } else {
-            window.open(signedData.signedUrl, "_blank", "noopener,noreferrer");
+            window.open(
+              signedData.signedUrl,
+              "_blank",
+              "noopener,noreferrer"
+            );
           }
         } catch (error) {
-          setMessage(dashboardMessage, "An unexpected error occurred while opening the PDF.");
+          setMessage(
+            dashboardMessage,
+            "An unexpected error occurred while opening the PDF."
+          );
         }
 
         fileButton.disabled = false;
@@ -474,18 +538,37 @@
       rows.appendChild(tr);
     }
 
-    setMessage(dashboardMessage, submissions.length + " submission(s) loaded.");
+    setMessage(
+      dashboardMessage,
+      filtered.length + " of " + allSubmissions.length +
+        " submission(s) shown."
+    );
   }
+
+  // SEARCH AND STATUS FILTER EVENTS
+  document.querySelector("#submission-search").addEventListener(
+    "input",
+    renderSubmissions
+  );
+
+  document.querySelector("#status-filter").addEventListener(
+    "change",
+    renderSubmissions
+  );
 
   function updateCounts(submissions) {
     document.querySelector("#total-count").textContent = submissions.length;
+
     document.querySelector("#pending-count").textContent =
       submissions.filter(s => s.status === "Pending").length;
+
     document.querySelector("#review-count").textContent =
       submissions.filter(s => s.status === "Under Review").length;
+
     document.querySelector("#approved-count").textContent =
       submissions.filter(s => s.status === "Approved").length;
   }
+
 
   async function checkAdminSession() {
     const { data: { session }, error } = await supabase.auth.getSession();
