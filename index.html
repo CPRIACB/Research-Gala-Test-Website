@@ -67,7 +67,21 @@
           <label>Course / department<input name="department" required maxlength="100" placeholder="e.g. Bachelor of Science in Accountancy"></label>
           <label class="full">Co-researchers (optional)<textarea name="coResearchers" rows="2" maxlength="500" placeholder="Separate names with commas"></textarea></label>
           <label class="full">Research abstract (optional for this demo)<textarea name="abstract" rows="5" maxlength="3000" placeholder="Briefly describe your research..."></textarea></label>
-          <label class="full">Research file <span class="optional">PDF only · maximum 50 MB</span><input name="paper" type="file" accept=".pdf,application/pdf" required><small class="hint">This prototype does not upload files to a server. The selected file is only checked in your browser.</small></label>
+          
+<label class="full">
+  Research file
+  <span class="optional">PDF, Word, or PowerPoint · maximum 100 MB</span>
+  <input
+    name="paper"
+    type="file"
+    accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    required
+  >
+  <small class="hint">
+    Accepted formats: PDF, DOCX, PPTX. Maximum file size: 100 MB.
+  </small>
+</label>
+
         </div>
         <label class="consent"><input type="checkbox" required> I confirm that the information above is accurate and I have permission to submit this research.</label>
         <button class="button button-dark" type="submit">Review and submit <span>↗</span></button>
